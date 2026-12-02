@@ -2,7 +2,7 @@
 """v37 卖出冷却期机制(知乎"带止盈年化65%"核心理念: 卖出后等回落再买):
 标的弹性被清到地板后 N 周内锁地板, 防止追高/反复横跳; 严格双窗口, fee万5"""
 import sys, os, json, copy
-SKILL = "/Users/mac/.codex/skills/etf-dynamic-allocation"
+SKILL = "/Users/mac/代码/etf-dynamic-allocation"
 sys.path.insert(0, f"{SKILL}/scripts")
 import numpy as np, pandas as pd
 from data_prep import build_panel, read_table, rets_from
