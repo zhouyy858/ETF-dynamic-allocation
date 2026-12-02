@@ -284,6 +284,8 @@ class DynamicStrategy:
         self.speed_brake_mkt_cut = float(cfg.get("speed_brake_mkt_cut", 0.5))
         self._sb_mkt_on = {}
         self._speed_brake_on = 0
+        self._sb_eq_cap = None
+        self._last_eff_dt = None
         self.growth_rotation = bool(cfg.get("growth_rotation", False))
         self.growth_rotation_win = int(cfg.get("growth_rotation_win", 60))
         self.growth_rotation_t = float(cfg.get("growth_rotation_t", 2.0))
@@ -926,17 +928,20 @@ class DynamicStrategy:
                         if self._sb_mkt_on.get(mkt, 0) > 0:
                             self._sb_mkt_on[mkt] -= 1
                             return self.target_with_mkt_cut(dt, ctx, mkt, self.speed_brake_mkt_cut)
-            # 速度刹车: 组合急跌(近N日)且处于回撤中 -> 日度减成长弹性, 反弹或N日后自动恢复
+            # 速度刹车: 组合急跌(近N日)且处于回撤中 -> 日度减成长弹性, 恢复期内锁上限避免逐日复利连砍
             if self.speed_brake and len(pf) >= self.speed_brake_win:
                 rn = float((1 + pf.iloc[-self.speed_brake_win:]).prod() - 1.0)
                 if rn < self.speed_brake_thr and dd < self.speed_brake_dd_thr:
+                    if self._speed_brake_on <= 0 or self._sb_eq_cap is None:
+                        cur = float(ctx.get("equity", 1.0))
+                        self._sb_eq_cap = cur * self.speed_brake_cut * 100.0
                     self._speed_brake_on = self.speed_brake_recover
                 if self._speed_brake_on > 0:
                     self._speed_brake_on -= 1
-                    base = self._base_target(dt, sc)
-                    cur = float(ctx.get("equity", 1.0))
-                    eq_cap = cur * self.speed_brake_cut
-                    return self.target_with_eq_cap(dt, ctx, eq_cap * 100)
+                    cap_pct = self._sb_eq_cap
+                    if self._speed_brake_on == 0:
+                        self._sb_eq_cap = None
+                    return self.target_with_eq_cap(dt, ctx, cap_pct)
             # 市场级风控: 目标权益比当前显著低(深熊锁/快刹车/结构闸门生效) -> 日度触发, 仍分3周三笔
             base = self._base_target(dt, sc)
             eq_tgt = sum(base.values()) / 100.0
@@ -947,12 +952,15 @@ class DynamicStrategy:
         return fn
 
     def _eff_score(self, dt):
+        if self._last_eff_dt is not None and dt == self._last_eff_dt and self._prev_eff is not None:
+            return int(round(self._prev_eff))
         sc = self.sig.score(dt)
         if self._prev_eff is None:
             self._prev_eff = float(sc)
         else:
             w = self.hyst_up if sc > self._prev_eff else self.hyst_down
             self._prev_eff = w * sc + (1 - w) * self._prev_eff
+        self._last_eff_dt = dt
         return int(round(self._prev_eff))
 
     def _gate_state(self, dt, market):
@@ -1254,7 +1262,7 @@ class DynamicStrategy:
 
     def target_with_mkt_cut(self, dt, ctx, mkt, cut):
         """分市场刹车: 仅削减指定市场 floor 以上的弹性, 另一市场与防御仓不动"""
-        sc = self._eff_score(dt)
+        sc = int(round(self._prev_eff)) if self._prev_eff is not None else self._eff_score(dt)
         out = self._base_target(dt, sc)
         codes = ["159952"] if mkt == "CN" else ["159941", "513500"]
         for s in codes:
@@ -1262,7 +1270,7 @@ class DynamicStrategy:
         return self._finalize(out)
 
     def target_with_eq_cap(self, dt, ctx, cap_pct):
-        sc = self._eff_score(dt)
+        sc = int(round(self._prev_eff)) if self._prev_eff is not None else self._eff_score(dt)
         out = self._base_target(dt, sc)
         total_flex = sum(out[s] - self.floor[s] for s in SLOTS)
         scale = max(0.0, (cap_pct - self.floor_eq) / max(total_flex, 1e-9))

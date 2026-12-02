@@ -87,7 +87,7 @@ def panel_info(R):
             continue
         w = (1 + rs).cumprod()
         info[s] = {"name": ETF_META[s]["name"], "start": str(rs.index.min().date()), "end": str(rs.index.max().date()),
-                   "n": int(len(rs)), "cagr": f"{(w.iloc[-1] ** (TRADING_DAYS/len(rs) - 1) * 100):.1f}%"}
+                   "n": int(len(rs)), "cagr": f"{((w.iloc[-1] ** (TRADING_DAYS / len(rs)) - 1) * 100):.1f}%"}
     return info
 
 def save_cache():
