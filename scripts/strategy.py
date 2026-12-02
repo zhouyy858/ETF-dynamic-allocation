@@ -322,6 +322,7 @@ class DynamicStrategy:
         self.tech_cap_win = int(cfg.get("tech_cap_win", 60))
         self.tech_cap_corr = float(cfg.get("tech_cap_corr", 0.0))
         self.vol_gate = bool(cfg.get("vol_gate", False))
+        self.vol_gate_scope = str(cfg.get("vol_gate_scope", "all"))
         self.vol_gate_win = int(cfg.get("vol_gate_win", 20))
         self.vol_gate_bands = [float(x) for x in cfg.get("vol_gate_bands", [0.30, 0.40, 0.50])]
         self.vol_gate_cuts = [float(x) for x in cfg.get("vol_gate_cuts", [0.7, 0.4, 0.1])]
@@ -1206,14 +1207,28 @@ class DynamicStrategy:
             if self.vol_gate:
                 i = self.sig._idx(dt)
                 if i >= self.vol_gate_win:
-                    seg = self.R["159952"].iloc[i - self.vol_gate_win + 1: i + 1].fillna(0.0)
-                    sd = float(seg.std())
-                    if np.isfinite(sd) and sd > 0:
+                    def _vol_cut(code):
+                        seg = self.R[code].iloc[i - self.vol_gate_win + 1: i + 1].fillna(0.0)
+                        sd = float(seg.std())
+                        if not np.isfinite(sd) or sd <= 0:
+                            return 1.0
                         v_ann = sd * np.sqrt(252)
                         cut = 1.0
                         for b, c in zip(self.vol_gate_bands, self.vol_gate_cuts):
                             if v_ann >= b:
                                 cut = min(cut, c)
+                        return cut
+
+                    if self.vol_gate_scope == "per_mkt":
+                        c_cn = _vol_cut("159952")
+                        c_us = _vol_cut("159941")
+                        if c_cn < 1.0:
+                            out["159952"] = self.floor["159952"] + (out["159952"] - self.floor["159952"]) * c_cn
+                        if c_us < 1.0:
+                            for s in ("159941", "513500"):
+                                out[s] = self.floor[s] + (out[s] - self.floor[s]) * c_us
+                    else:
+                        cut = _vol_cut("159952")
                         if cut < 1.0:
                             scale = min(scale, cut)
         if scale < 1.0:
