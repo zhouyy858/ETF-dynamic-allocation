@@ -13,9 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audit_lookahead_v40 as audit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V51 = os.path.join(ROOT, "references", "final_cfg_v51.json")
-CFG_PATH = sys.argv[1] if len(sys.argv) > 1 else V51
-TAG = sys.argv[2] if len(sys.argv) > 2 else "v51"
+V52 = os.path.join(ROOT, "references", "final_cfg_v52.json")
+CFG_PATH = sys.argv[1] if len(sys.argv) > 1 else V52
+TAG = sys.argv[2] if len(sys.argv) > 2 else "v52"
 _load_cfg = audit.load_cfg
 
 
