@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v51 future-function audit wrapper (other versions callable via args).
+"""v53 future-function audit wrapper (other versions callable via args).
 
 Reuses the proven v40 truncation/perturbation/09:00 audit, but substitutes the
-selected config (default v51) for the v40 slot. v50, v49, v47, v45, v44, v43, v41, v40, v37 and v30 remain the
+selected config (default v53) for the v40 slot. v52, v51, v50, v49, v47, v45, v44, v43, v41, v40, v37 and v30 remain the
 historical controls.
 """
 import json
@@ -13,9 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audit_lookahead_v40 as audit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V52 = os.path.join(ROOT, "references", "final_cfg_v52.json")
-CFG_PATH = sys.argv[1] if len(sys.argv) > 1 else V52
-TAG = sys.argv[2] if len(sys.argv) > 2 else "v52"
+DEFAULT_CFG = os.path.join(ROOT, "references", "final_cfg_v53.json")
+CFG_PATH = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_CFG
+TAG = sys.argv[2] if len(sys.argv) > 2 else "v53"
 _load_cfg = audit.load_cfg
 
 

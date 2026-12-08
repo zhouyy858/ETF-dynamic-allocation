@@ -1,15 +1,15 @@
 ---
 name: etf-dynamic-allocation
-description: 四只ETF+现金的长期动态配置策略：v51定稿(2026-12-03，场内价口径)——排除自由现金流159232/159222，成交标的为512890红利低波/159941纳指100/513500标普500/159952创业板；海外底仓11%、国内有效底仓4%、深熊锁保留15%红利防御弹性、海外科技打分1.5/1/0.5、bull拆分36/57/7、各状态成长预算整体+10pp且严格封顶100%（v51仅状态4成长49→44）、溢价削减0.40/0.20/0.08、分市场波动率闸门0.86/0.70/0.48（创业板波动只管159952，纳指波动管159941/513500）。结构闸门SMA80/100/120多数投票。周五前日信号决策、目标缺口1笔周五尾盘净额执行、现金100%国债ETF(511260)。数据至2026-11-30；场内价proxy 17.24%/-8.49%/Cal2.03，OOS 16.02%/-6.28%/Cal2.55，real 35.33%/-4.83%/Cal7.32。v50/v49/v47/v45/v44/v43/v41/v40/v39/v37/v30保留为回退。含可复现回测框架、静态基准对比与投资执行手册。当用户要求对这四只ETF做动态组合回测、调仓方案、牛熊切换/仓位管理、压力测试、未来函数审计、或生成可执行投资手册时使用。
+description: 四只ETF+现金的长期动态配置策略：v53定稿(2026-12-08，场内价口径)——排除自由现金流159232/159222，成交标的为512890红利低波/159941纳指100/513500标普500/159952创业板；海外底仓11%、国内有效底仓4%、深熊锁保留15%红利防御弹性、海外科技打分1.5/1/0.5、bull拆分36/57/7、各状态成长预算整体+10pp且严格封顶100%、溢价削减0.40/0.20/0.08、分市场波动率闸门0.86/0.70/0.48（创业板波动只管159952，纳指波动管159941/513500）。结构闸门SMA80/100/120多数投票。周五前日信号决策、目标缺口1笔周五尾盘净额执行、现金100%国债ETF(511260)。数据至2026-12-08；场内价proxy 17.57%/-8.49%/Cal2.07，OOS 16.36%/-6.14%/Cal2.66，real 34.93%/-4.87%/Cal7.17。v52/v51/v50/v49/v47/v45/v44/v43/v41保留为回退。含可复现回测框架、静态基准对比与投资执行手册。当用户要求对这四只ETF做动态组合回测、调仓方案、牛熊切换/仓位管理、压力测试、未来函数审计、或生成可执行投资手册时使用。
 metadata:
-  short-description: 四只ETF+现金动态配置回测与执行手册(v52定稿)
+  short-description: 四只ETF+现金动态配置回测与执行手册(v53定稿)
 ---
 
-# ETF 动态配置策略（v52 定稿 · 无未来函数 · 周五1笔 + 国内有效底仓4% + 海外底仓11% + 深熊保留15%红利腿 + 现金100% 511260 + 512890）
+# ETF 动态配置策略（v53 定稿 · 无未来函数 · 周五1笔 + 国内有效底仓4% + 海外底仓11% + 深熊保留15%红利腿 + 现金100% 511260 + 512890）
 
 ## 概述
 
-> **🚀 v52（2026-12-04 定稿·当前默认）**：在 v51 基础上启用渐进回补步长 `reentry_step=0.30`（减仓风控立即生效，加仓每周总权益增量上限 +30pp；不含黄金）。场内价 proxy **17.41% / -8.49% / Cal 2.05**（数据至 2026-11-30），训练段 Cal **2.13**，OOS **16.25% / -6.11% / Cal 2.66**，real **35.16% / -4.87% / Cal 7.22**；换手 116.6。20bp 费用 Cal **1.82**，30bp **1.65**。配置：`references/final_cfg_v52.json`。回退：`references/final_cfg_v51.json`、v50/v49/v47/v45/v44/v43/v41。
+> **🚀 v53（2026-12-08 定稿·当前默认）**：在 v52 基础上只把向上加仓的确认采样日从周三改为周四，仍为 2 周确认、周五尾盘执行。场内价 proxy **17.57% / -8.49% / Cal 2.07**（数据至 2026-12-08），训练段 Cal **2.15**，OOS **16.36% / -6.14% / Cal 2.66**，real **34.93% / -4.87% / Cal 7.17**；换手 115.8。20bp 费用 Cal **1.84**，30bp **1.67**。配置：`references/final_cfg_v53.json`。回退：`references/final_cfg_v52.json`、v51/v50/v49/v47/v45/v44/v43/v41。
 
 > **v50（2026-12-02 上一默认·回退）**：在 v49 基础上，把各状态成长预算整体 **+10pp**，严格封顶 100%（不加杠杆）；其余风控、溢价和分市场波动门控完全不变。场内价 proxy **17.10% / -8.53% / Cal 2.01**，训练段 Cal **2.06**，OOS **16.10% / -6.56% / Cal 2.45**，real **35.35% / -4.83% / Cal 7.32**；换手 119.7。扰动 **0/108**；未来函数审计全通过。20bp 费用 Cal **1.67**，30bp **1.41**。配置：`references/final_cfg_v50.json`。
 
@@ -120,8 +120,8 @@ v15 相对 v14 改进：新增 **下跌速度刹车**（组合 5 日滚动收益
 
 1. **资料获取**：确认数据最新日（`assets/data/panel_proxy_rets.csv` / `panel_real_rets.csv`）；数据过期时运行 `scripts/fetch_*.py` 刷新。
 2. **数据分析**：统计各标的收益率/波动率/最大回撤/相关性/滚动夏普；校验跨市场相关性（A股/美股）与极端行情传导。
-3. **组合构建**：默认使用 `references/final_cfg_v51.json`（无未来函数口径：`signal_lag:1`、`accrual_mode=pre`、`premium_shift:2`、`strict=True`、周五 1 笔当日收盘成交、现金 100% 511260、`exclude:["159232"]`、`instrument_swaps` 把红利低波 515100 换成 512890、`gate_windows:[80,100,120]`、`gate_mode:"majority"`、`vol_gate_scope:"per_mkt"`、`cool_off_weeks:3`、`lock_defense_keep:0.15`、`score_mode:"cn_lead"`）。回退用 `references/final_cfg_v50.json`、`final_cfg_v49.json`、`final_cfg_v47.json`、`final_cfg_v45.json`、`final_cfg_v44.json`、`final_cfg_v43.json`、`final_cfg_v41.json`，再上一档 `final_cfg_v40.json`、`final_cfg_v39.json`、`final_cfg_v37.json`、`final_cfg_v30.json`。参数变更必须通过 `scripts/audit_lookahead_v41.py` 时序口径校验。
-4. **历史回测**：`scripts/run_backtest.py`（默认 v51：周五前日信号决策→1 笔当日收盘成交、费用与 511260 计入、512890 替换红利槽的损益、80/100/120 结构闸门多数投票、分市场波动门控、3 周触底冷却、深熊保留15%红利腿）；输出 DYN 与 B1-B7 静态基准对比 + 分阶段表现 + 仓位现状 + 终端 ASCII 图表。只打印目标权重，不下单。
+3. **组合构建**：默认使用 `references/final_cfg_v53.json`（无未来函数口径：`signal_lag:1`、`accrual_mode=pre`、`premium_shift:2`、`strict=True`、周五 1 笔当日收盘成交、现金 100% 511260、`exclude:["159232"]`、`instrument_swaps` 把红利低波 515100 换成 512890、`gate_windows:[80,100,120]`、`gate_mode:"majority"`、`vol_gate_scope:"per_mkt"`、`cool_off_weeks:3`、`lock_defense_keep:0.15`、`score_mode:"cn_lead"`；向上加仓 2 周确认采样在周四）。回退用 `references/final_cfg_v52.json`、`final_cfg_v51.json`、`final_cfg_v50.json`、`final_cfg_v49.json`、`final_cfg_v47.json`、`final_cfg_v45.json`、`final_cfg_v44.json`、`final_cfg_v43.json`、`final_cfg_v41.json`，再上一档 `final_cfg_v40.json`、`final_cfg_v39.json`、`final_cfg_v37.json`、`final_cfg_v30.json`。参数变更必须通过 `scripts/audit_lookahead_v41.py` 时序口径校验。
+4. **历史回测**：`scripts/run_backtest.py`（默认 v53：周五前日信号决策→1 笔当日收盘成交、费用与 511260 计入、512890 替换红利槽的损益、80/100/120 结构闸门多数投票、分市场波动门控、3 周触底冷却、深熊保留15%红利腿）；输出 DYN 与 B1-B7 静态基准对比 + 分阶段表现 + 仓位现状 + 终端 ASCII 图表。只打印目标权重，不下单。
 5. **压力测试**：`scripts/stress_test.py` 三情景（牛市/震荡/熊市）+ 跨市场相关性校验。
 6. **严格自我评审**：逐条批判收益漏洞、最大回撤隐患、风格冲突、调仓缺陷、假设风险；生成待优化清单。
 7. **迭代改进**：修改参数/规则后重跑 2-5，把结果追加到 `iterations` 进展；只有达标（牛市窗口 20%+ 且回撤<10%；全历史说明真实边界）才终止。
@@ -135,8 +135,8 @@ v15 相对 v14 改进：新增 **下跌速度刹车**（组合 5 日滚动收益
 ```bash
 PY=python3   # 需 pandas/numpy；如用 Codex runtime: /Users/mac/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3
 cd <你的工作目录>
-$PY /path/to/skill/scripts/run_backtest.py <cfg.json或默认v51> <tag> price
-$PY /path/to/skill/scripts/audit_lookahead_v41.py   # v51 未来函数审计: 截断+未来扰动+周五09:00信息集
+$PY /path/to/skill/scripts/run_backtest.py <cfg.json或默认v53> <tag> price
+$PY /path/to/skill/scripts/audit_lookahead_v41.py   # v53 未来函数审计: 截断+未来扰动+周五09:00信息集
 $PY /path/to/skill/scripts/stress_test.py
 $PY /path/to/skill/scripts/search.py 120 23
 ```
@@ -158,7 +158,7 @@ $PY /path/to/skill/scripts/search.py 120 23
 ## 收盘后每周重训（Codex 定时任务「每周训练计划」：每周五 16:00）
 
 - 入口：无脚本（`week_retrain.py` 已于 2026-09-18 删除）；由 Codex 任务执行确定性复检：双窗口回测 + `audit_robustness.py` 扰动审计 + `audit_lookahead_v41.py` 断言，prompt 见 README。
-- 流程：① 增量拉取当日数据（场内收盘/指数当日值）→ ② 重建面板 → ③ **全参数复检**（8 轴×邻域、proxy+real 双窗口）→ ④ 三关验证（双窗口同向改善>0.15Cal + 平台平坦 + OOS 不劣化）→ 通过则升级新版本配置并记录，否则维持 v51 → ⑤ 生成日报+更新 README 持仓段 → ⑥ git commit + push 到 GitHub → ⑦ macOS 通知。不下单。
+- 流程：① 增量拉取当日数据（场内收盘/指数当日值）→ ② 重建面板 → ③ **全参数复检**（8 轴×邻域、proxy+real 双窗口）→ ④ 三关验证（双窗口同向改善>0.15Cal + 平台平坦 + OOS 不劣化）→ 通过则升级新版本配置并记录，否则维持 v53 → ⑤ 生成日报+更新 README 持仓段 → ⑥ git commit + push 到 GitHub → ⑦ macOS 通知。不下单。
 - 防过拟合硬纪律：**拒绝孤峰/尖峰/单窗口改善**，只接受「平台+双窗口+OOS」三关全过的改进；每周只做邻域复检，不做全参数重挖（每周新增样本点不足以支撑自由网格搜索，那正是过拟合的温床）。
 - 复检日志：`~/ETF策略日报/logs/retrain_YYYYMMDD.log`。复检记录：`out/audit_v*.json` 与 `out/iterations.json`（原 `~/ETF策略日报/logs/` 已随工作目录删除）。
 - 升级产物：`references/final_cfg_v{新版本}.json`，并在配置中记录 `_auto_upgrade` 来源，版本号只增不减、全程留档可回溯。
@@ -166,10 +166,10 @@ $PY /path/to/skill/scripts/search.py 120 23
 ## 策略核心（简述，细节看手册）
 
 - **打分**：沪深300 与创业板指各「收盘>120/60/20日均线」×3 + 纳指120 ×1.5 + 标普120 ×1 + 纳指60 ×0.5 = 0-9 分；向上平滑 0.66、向下 0.24。
-- **状态骨架**：`state_map`（v51）9 分→成长99/防御1、8 分→100/0、7 分→83/10、4 分→44/21 … 0 分→15/30；状态 3-9 用成长拆分 159952:159941:513500 = **36:57:7**，状态 0-2 用 45:40:15。防御槽只剩 515100→512890，`defense_momentum` 已关闭。结构闸门由 SMA80/100/120 多数投票决定。
-- **风控层级**：结构闸门（SMA80/100/120 多数投票，两窗以上跌破→该市场成长弹性按投票乘数削减）；快刹车（CN 回撤>7%/US>13% 且破 SMA20→成长仓×0.05/×0.12）；深熊锁定（CN 回撤>15%/US>21%→该市场弹性全清只留底仓 CN 4%+US 11%；CN 额外保留红利腿高于底仓部分的 15%）；QDII 溢价门控（溢价>5/8/12%→海外成长弹性×0.40/0.20/0.08，T-2）；单资产 5 日急跌 -8%→×0.20；120 日绝对动量为负→×0.90；20 日年化波动 30/40/50%→×0.86/0.70/0.48（v49 分市场：创业板波动约束 159952，纳指波动约束 159941/513500）；触底冷却 3 周。相关性风控、溢价轮动、美股轮动、regime、恢复斜坡、re-entry、speed_brake 均关闭；`dd_eq_cap`/`vol_target` 已删除。
+- **状态骨架**：`state_map`（v53）9 分→成长99/防御1、8 分→100/0、7 分→83/10、4 分→44/21 … 0 分→15/30；状态 3-9 用成长拆分 159952:159941:513500 = **36:57:7**，状态 0-2 用 45:40:15。防御槽只剩 515100→512890，`defense_momentum` 已关闭。结构闸门由 SMA80/100/120 多数投票决定。
+- **风控层级**：结构闸门（SMA80/100/120 多数投票，两窗以上跌破→该市场成长弹性按投票乘数削减）；快刹车（CN 回撤>7%/US>13% 且破 SMA20→成长仓×0.05/×0.12）；深熊锁定（CN 回撤>15%/US>21%→该市场弹性全清只留底仓 CN 4%+US 11%；CN 额外保留红利腿高于底仓部分的 15%）；QDII 溢价门控（溢价>5/8/12%→海外成长弹性×0.40/0.20/0.08，T-2）；单资产 5 日急跌 -8%→×0.20；120 日绝对动量为负→×0.90；20 日年化波动 30/40/50%→×0.86/0.70/0.48（v49 分市场：创业板波动约束 159952，纳指波动约束 159941/513500）；触底冷却 3 周；v52 起 `reentry_step=0.30` 渐进回补。相关性风控、溢价轮动、美股轮动、regime、恢复斜坡、speed_brake 均关闭；`dd_eq_cap`/`vol_target` 已删除。
 - **回撤口径**：市场回撤用 3 年滚动窗口（755 交易日）峰值，禁止用全历史峰值（会导致 CN 成长仓永久锁死）。
-- **验收边界（诚实）**：全历史（含三轮大熊）无法同时达到 20% 年化与 <10% 回撤。v51 场内价定稿为 **17.24%/-8.49%/Cal 2.03**，继续加风险可把收益推高但回撤同步放大；任何"全周期 20%+10%"宣称都是数据操纵或满仓赌注。
+- **验收边界（诚实）**：全历史（含三轮大熊）无法同时达到 20% 年化与 <10% 回撤。v53 场内价定稿为 **17.57%/-8.49%/Cal 2.07**，继续加风险可把收益推高但回撤同步放大；任何"全周期 20%+10%"宣称都是数据操纵或满仓赌注。
 
 ## 参考文件
 
@@ -179,7 +179,7 @@ $PY /path/to/skill/scripts/search.py 120 23
 - `references/v43_candidate_report.md`：v43 发布记录（上一默认；场内价口径、平台检查、拒绝方案、审计与边界）。
 - `references/v41_candidate_report.md`：v41 发布记录（现为回退；策略消融、组合搜索、严格审计、费用/压力/自助法与边界）。
 - `references/v40_release_report.md`：v40 发布记录（上一默认）。
-- `references/final_cfg_v51.json`：当前默认（512890 / 纳指 / 标普 / 创业板，现金 100% 511260，80/100/120 结构闸门多数投票，分市场波动门控，成长预算+10pp 且状态4成长44，3 周触底冷却，深熊保留15%红利腿，场内价口径）。`references/final_cfg_v50.json`、`final_cfg_v49.json`、`final_cfg_v47.json`、`final_cfg_v45.json`、`final_cfg_v44.json`、`final_cfg_v43.json`、`final_cfg_v41.json`：回退档。`references/final_cfg_v42.json`：进攻可选档（无红利/无自由现金流，回撤更深）。`references/final_cfg_v40.json`、`final_cfg_v39.json`、`final_cfg_v37.json`、`final_cfg_v30.json`：更早回退档。
+- `references/final_cfg_v53.json`：当前默认（512890 / 纳指 / 标普 / 创业板，现金 100% 511260，80/100/120 结构闸门多数投票，分市场波动门控，成长预算+10pp，3 周触底冷却，深熊保留15%红利腿，向上加仓 2 周确认采样在周四，场内价口径）。`references/final_cfg_v52.json`、`final_cfg_v51.json`、`final_cfg_v50.json`、`final_cfg_v49.json`、`final_cfg_v47.json`、`final_cfg_v45.json`、`final_cfg_v44.json`、`final_cfg_v43.json`、`final_cfg_v41.json`：回退档。`references/final_cfg_v42.json`：进攻可选档（无红利/无自由现金流，回撤更深）。`references/final_cfg_v40.json`、`final_cfg_v39.json`、`final_cfg_v37.json`、`final_cfg_v30.json`：更早回退档。
 - `references/v42_release_report.md`：v42 进攻档研究记录（另类资产实验、严格审计与边界）。
 - `references/iterations.json`：v10→v29 迭代进展（含 v21 未来函数修正对照）；`references/stress_test.json`：三情景压力测试 + 合成共振熊市；`references/risk_analysis.json`：相关性/极端窗口；`out/audit_lookahead.json`：时序口径对照结果。
 - `assets/data/`：回测数据面板（代理 2014 起 + 真实 2025-04 起）。

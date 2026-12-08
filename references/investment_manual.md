@@ -1,8 +1,8 @@
-# ETF 长期动态配置投资手册（v41 基线研究 · 当前执行 v52 · 无未来函数口径）
+# ETF 长期动态配置投资手册（v41 基线研究 · 当前执行 v53 · 无未来函数口径）
 
-> **当前默认（2026-12-04）**：`references/final_cfg_v52.json`。在 v51 基础上启用渐进回补步长 `reentry_step=0.30`（减仓风控立即生效，加仓每周总权益增量上限 +30pp；不含黄金）。成交标的为 512890 红利低波 / 159941 纳指100 / 513500 标普500 / 159952 创业板，现金 100% 511260。场内价 proxy **17.41% / -8.49% / Cal 2.05**，real **35.16% / -4.87% / Cal 7.22**，OOS **16.25% / -6.11% / Cal 2.66**（数据至 2026-11-30）。20bp 费用 Cal 1.821，30bp Cal 1.653。回退：`final_cfg_v51.json`、`final_cfg_v50.json`、`final_cfg_v49.json`、`final_cfg_v47.json`、`final_cfg_v45.json`、`final_cfg_v44.json`、`final_cfg_v43.json`、`final_cfg_v41.json`。
+> **当前默认（2026-12-08）**：`references/final_cfg_v53.json`。在 v52 基础上只把向上加仓的确认采样日从周三改为周四，仍为 2 周确认、周五尾盘执行；现金层 100% 511260。场内价 proxy **17.57% / -8.49% / Cal 2.07**，real **34.93% / -4.87% / Cal 7.17**，OOS **16.36% / -6.14% / Cal 2.66**（数据至 2026-12-08，QDII 最新净值 12-04）。20bp 费用 Cal 1.841，30bp Cal 1.673。回退：`final_cfg_v52.json`、`final_cfg_v51.json`、`final_cfg_v50.json`、`final_cfg_v49.json`、`final_cfg_v47.json`、`final_cfg_v45.json`、`final_cfg_v44.json`、`final_cfg_v43.json`、`final_cfg_v41.json`。
 
-> **阅读边界（重要）**：本文 §0-§18 的推导与表格主要保留 v41 基线；当前执行必须查阅 `references/final_cfg_v51.json`、README/SKILL 的 v51 段落和 `run_backtest.py` 输出。旧文中的深熊 18/24、国内有效底仓 1%/海外 12%、溢价 0.45/0.22/0.08、绝对动量 0.80、资产急跌 0.30 等数字是历史记录，不应再用于下单。
+> **阅读边界（重要）**：本文 §0-§18 的推导与表格主要保留 v41 基线；当前执行必须查阅 `references/final_cfg_v53.json`、README/SKILL 的 v53 段落和 `run_backtest.py` 输出。旧文中的深熊 18/24、国内有效底仓 1%/海外 12%、溢价 0.45/0.22/0.08、绝对动量 0.80、资产急跌 0.30 等数字是历史记录，不应再用于下单。
 
 > **⚡ v42 进攻可选（非默认，2026-11-11）**：`references/final_cfg_v42.json`。移除红利低波 515100/563020 与自由现金流 159232/159222；海外底仓 14%、bull 40/53/7、CN 快刹车 8%、速度刹车开。proxy **15.23% / -8.66% / Cal 1.759**，real **31.00% / -5.23% / Cal 5.923**，OOS Cal 1.631。收益更高但 Calmar 低于 v41，2015 冷启动 -9.15%、合成共振熊 -10.89%；只适合能承受 -12%~-15% 极端回撤的进攻档。发布记录：`references/v42_release_report.md`。
 
